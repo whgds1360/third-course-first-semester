@@ -1,7 +1,7 @@
 from PIL import Image
 from pathlib import Path
 
-path1 = Path("img/task1.bmp")
+path1 = Path().joinpath("img").joinpath("task1.bmp")
 path2 = Path("img/task2.bmp")
 path3 = Path("img/task3.jpg")
 
