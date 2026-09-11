@@ -1,91 +1,99 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Google.OrTools.Sat;
+
+/* Крч распишу здесь примерно, что тут происходит, чтобы потом вспомнить если что.
+
+Суть: дан граф, у каждой вершины есть ценность, 
+и надо выбрать такие вершины, чтобы никакие две 
+выбранные вершины не были соединены ребром, 
+причём сумма ценностей была максимальной.
+
+Значит смотри каждую вершину нам нужно представить в виде отдельной переменной со значением 0 или 1
+1 означает, что мы берем её, 0 что нет. Условие проверки я  предумал очень простое и гениальное
+допустим мы выбрали обе вершины, которые находятся рядом то тогда 1+1 = 2, а условие проверяет, чтобы 
+их сумма не превышала 1
+
+OR-Tools - Google OR-Tools для .NET (Пакет, который подсказал дипсик) - очень удобная штука позволяет 
+решать линейные и не только алгоритмы, ему крч нужно описать переменные, правила и функцию конкретно тут
+это Maxsimize (по условию мне надо чтобы ценность была максимально)
+
+*/
+
+
 
 class Program
 {
     static void Main()
     {
-        string inputFile = "task3.txt";
-        string outputFile = "ans1.txt";
+        for (int task = 1; task <= 3; task++)
+        {
+            string input = $"task{task}.txt";
+            string output = $"ans{task}.txt";
 
-        // ---------- Чтение файла ----------
-        var lines = File.ReadAllLines(inputFile)
-                        .Where(l => !string.IsNullOrWhiteSpace(l))
-                        .ToArray();
+            Solve(input, output);
+        }
+    }
 
-        int idx = 0;
-        int n = int.Parse(lines[idx++]);
+    static void Solve(string input, string output)
+    {
+        var lines = File.ReadAllLines(input)
+            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .ToArray();
 
-        int[] weights = lines[idx++]
-            .Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)
+        int p = 0;
+
+        // Количество вершин (1 строка)
+        int n = int.Parse(lines[p++]);
+
+        // Это вторая строка здесь ценность вершин описывается
+        int[] w = lines[p++]
+            .Split()
             .Select(int.Parse)
             .ToArray();
 
-        int m = int.Parse(lines[idx++]);
+        // количество ребер
+        int m = int.Parse(lines[p++]);
 
-        var edges = new List<(int u, int v)>();
-        for (int i = 0; i < m; i++)
-        {
-            var p = lines[idx++]
-                .Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-            int u = int.Parse(p[0]) - 1; // в 0-индексацию
-            int v = int.Parse(p[1]) - 1;
-            edges.Add((u, v));
-        }
-
-        Console.WriteLine($"Вершин: {n}, рёбер: {m}");
-
-        // ---------- Модель CP-SAT ----------
         var model = new CpModel();
-        var x = new BoolVar[n];
+
+        // x[i] = 1, если вершина выбрана
+        BoolVar[] x = new BoolVar[n];
 
         for (int i = 0; i < n; i++)
             x[i] = model.NewBoolVar($"x{i}");
 
-        // Цель: максимизировать сумму ценностей выбранных вершин
-        model.Maximize(LinearExpr.WeightedSum(x, weights));
+        // Максимизируем сумму ценностей
+        model.Maximize(LinearExpr.WeightedSum(x, w));
 
-        // Ограничения: для каждого ребра нельзя взять обе вершины
-        foreach (var (u, v) in edges)
+        // Вершины одного ребра нельзя выбрать одновременно
+        for (int i = 0; i < m; i++)
+        {
+            string[] e = lines[p++].Split();
+
+            int u = int.Parse(e[0]) - 1;
+            int v = int.Parse(e[1]) - 1;
+
             model.Add(x[u] + x[v] <= 1);
+        }
 
-        // ---------- Решение ----------
         var solver = new CpSolver();
         solver.StringParameters = "max_time_in_seconds:120";
 
-        var status = solver.Solve(model);
-        Console.WriteLine("Статус: " + status);
+        solver.Solve(model);
 
-        if (status == CpSolverStatus.Optimal || status == CpSolverStatus.Feasible)
-        {
-            var chosen = new List<int>();
-            long total = 0;
-            for (int i = 0; i < n; i++)
-            {
-                if (solver.Value(x[i]) == 1)
-                {
-                    chosen.Add(i + 1); // обратно в 1-индексацию
-                    total += weights[i];
-                }
-            }
+        var answer = Enumerable.Range(0, n)
+            .Where(i => solver.Value(x[i]) == 1)
+            .Select(i => i + 1)
+            .ToArray();
 
-            Console.WriteLine("Сумма ценностей: " + total);
+        File.WriteAllText(
+            output,
+            answer.Length + Environment.NewLine +
+            string.Join(" ", answer)
+        );
 
-            // ---------- Запись ответа ----------
-            File.WriteAllLines(outputFile, new[]
-            {
-                chosen.Count.ToString(),
-                string.Join(" ", chosen)
-            });
-
-            Console.WriteLine("Ответ записан в " + outputFile);
-        }
-        else
-        {
-            Console.WriteLine("Решение не найдено.");
-        }
+        Console.WriteLine($"{input} -> {output}");
     }
 }
