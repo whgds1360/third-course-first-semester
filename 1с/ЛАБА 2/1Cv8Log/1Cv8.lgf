@@ -47,4 +47,5 @@
 {5,8a67f249-040a-4bb6-b916-0eda7c39e47c,"",8},
 {5,8a67f249-040a-4bb6-b916-0eda7c39e47c,"Справочник.ВидыРасходов",8},
 {4,"_$InfoBase$_.DumpStart",18},
-{4,"_$InfoBase$_.DumpFinish",19}
+{4,"_$InfoBase$_.DumpFinish",19},
+{4,"_$Data$_.Update",20}
