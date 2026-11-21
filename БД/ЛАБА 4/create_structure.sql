@@ -13,8 +13,9 @@ CREATE TABLE product (
 CREATE TABLE supply (
     supply_id INTEGER PRIMARY KEY,
     supplier_inn VARCHAR(12) NOT NULL,
-    product_id INTEGER NOT NULL,
+    product_id INTEGER,
     total_amount NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (total_amount >= 0),
-    CONSTRAINT fk_supply_supplier FOREIGN KEY (supplier_inn) REFERENCES supplier(inn) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_supply_product FOREIGN KEY (product_id) REFERENCES product(product_id) ON UPDATE CASCADE ON DELETE RESTRICT
+
+    CONSTRAINT fk_supply_supplier FOREIGN KEY (supplier_inn) REFERENCES supplier(inn) ON DELETE CASCADE,
+    CONSTRAINT fk_supply_product FOREIGN KEY (product_id) REFERENCES product(product_id) ON DELETE SET NULL
 );
