@@ -1,5 +1,1 @@
-docs/sql/** -linguist-documentation
-docs/sql/**/*.sql linguist-detectable=true
-docs/sql/**/*.sql linguist-language=SQL
-*.sql linguist-detectable=true
-*.sql linguist-language=SQL
+*.sql linguist-detectable=true linguist-language=SQL
