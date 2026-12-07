@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 CREATE TABLE airports (
-    airport_code char(3) PRIMARY KEY CHECK (airport_code ~ '^[A-Z]{3}$'),
+    airport_code char(3) PRIMARY KEY CHECK (airport_code ~ '^[A-Z]{3}$'), AAA aaa
     airport_name text NOT NULL,
     city text NOT NULL,
     country text NOT NULL,
